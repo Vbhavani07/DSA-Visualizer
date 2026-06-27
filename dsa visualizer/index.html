@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DS Visualizer — Advanced Data Structures Learning System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="navbar">
+  <div class="brand"><span class="dot"></span> DS&nbsp;Visualizer</div>
+  <nav>
+    <a href="linear.html">Linear</a>
+    <a href="nonlinear.html">Non-Linear</a>
+    <span class="current">Home</span>
+  </nav>
+  <button class="theme-toggle" aria-label="Toggle dark/light theme"></button>
+</header>
+
+<section class="hero">
+  <span class="eyebrow">final-year project · zero dependencies</span>
+  <h1>See every <span>data structure</span><br>think in real time.</h1>
+  <p class="sub">A interactive simulation platform for arrays, stacks, queues, lists, trees and graphs — step-by-step animation, live complexity analysis, and an operation console for every move.</p>
+  <div class="hero-cta">
+    <a class="btn btn-primary" href="linear.html">Explore Linear Structures →</a>
+    <a class="btn btn-ghost" href="nonlinear.html">Explore Non-Linear Structures</a>
+  </div>
+
+  <div class="hero-rail" aria-hidden="true">
+    <div class="track"></div>
+    <div class="chip" style="left:18%; animation-delay:0s;">10</div>
+    <div class="chip" style="left:38%; animation-delay:.6s;">20</div>
+    <div class="chip" style="left:58%; animation-delay:1.2s;">30</div>
+    <div class="chip" style="left:78%; animation-delay:1.8s;">40</div>
+  </div>
+</section>
+
+<section class="section">
+  <h2>Choose a track</h2>
+  <p class="lead">Every structure gets its own dedicated workspace: live visualization, an operations sidebar, theory panel and an execution log.</p>
+  <div class="card-grid">
+    <a class="nav-card-link" href="linear.html">
+      <div class="card">
+        <span class="tag">9 structures</span>
+        <div class="icon">▭▭▭</div>
+        <h3>Linear Data Structures</h3>
+        <p>Array, Stack, Queue, Circular Queue, Deque, Priority Queue, and three Linked List variants.</p>
+      </div>
+    </a>
+    <a class="nav-card-link" href="nonlinear.html">
+      <div class="card">
+        <span class="tag">5 structures</span>
+        <div class="icon">⌂</div>
+        <h3>Non-Linear Data Structures</h3>
+        <p>Binary Tree, Binary Search Tree, AVL Tree, Heap, and Graph traversal (BFS / DFS).</p>
+      </div>
+    </a>
+  </div>
+</section>
+
+<section class="section">
+  <h2>What you get on every page</h2>
+  <p class="lead">Not just pictures — a real simulation environment.</p>
+  <div class="card-grid">
+    <div class="card"><div class="icon">▶</div><h3>Interactive Visualization</h3><p>Drive every operation yourself and watch the structure update live.</p></div>
+    <div class="card"><div class="icon">①</div><h3>Step-by-Step Learning</h3><p>Each operation is broken into highlighted, sequenced micro-steps.</p></div>
+    <div class="card"><div class="icon">▦</div><h3>Graphical Representation</h3><p>Pure HTML/CSS chip-and-rail visuals — no canvas, fully inspectable DOM.</p></div>
+    <div class="card"><div class="icon">≋</div><h3>Real-Time Animation</h3><p>Insertions, deletions and traversals animate with easing and pointer flags.</p></div>
+    <div class="card"><div class="icon">Σ</div><h3>Complexity Analysis</h3><p>Time & space complexity tables alongside the operation you just ran.</p></div>
+    <div class="card"><div class="icon">!</div><h3>Error Handling</h3><p>Overflow, underflow and invalid input shake the stage and log clearly.</p></div>
+  </div>
+</section>
+
+<footer>Advanced Data Structures Visualization &amp; Learning System — built with HTML, CSS &amp; vanilla JavaScript.</footer>
+
+<script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Array Visualizer — DS Visualizer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="navbar">
+  <div class="brand"><a href="index.html" style="display:flex;gap:.6rem;align-items:center;"><span class="dot"></span> DS&nbsp;Visualizer</a></div>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="linear.html">Linear</a>
+    <span class="current">Array</span>
+  </nav>
+  <button class="theme-toggle" aria-label="Toggle dark/light theme"></button>
+</header>
+
+<div class="workspace">
+  <!-- SIDEBAR -->
+  <aside class="panel sidebar">
+    <div>
+      <h4>Insert</h4>
+      <div class="op-group">
+        <input id="insVal" class="op-input" type="number" placeholder="value">
+        <input id="insIdx" class="op-input" type="number" placeholder="index (optional)">
+        <button class="op-btn" onclick="opInsert()">Insert <kbd>at index / end</kbd></button>
+      </div>
+    </div>
+    <div>
+      <h4>Delete</h4>
+      <div class="op-group">
+        <input id="delIdx" class="op-input" type="number" placeholder="index">
+        <button class="op-btn danger" onclick="opDelete()">Delete <kbd>by index</kbd></button>
+      </div>
+    </div>
+    <div>
+      <h4>Update</h4>
+      <div class="op-group">
+        <input id="updIdx" class="op-input" type="number" placeholder="index">
+        <input id="updVal" class="op-input" type="number" placeholder="new value">
+        <button class="op-btn" onclick="opUpdate()">Update</button>
+      </div>
+    </div>
+    <div>
+      <h4>Search</h4>
+      <div class="op-group">
+        <input id="searchVal" class="op-input" type="number" placeholder="value">
+        <button class="op-btn" onclick="opSearch()">Linear Search</button>
+      </div>
+    </div>
+    <div>
+      <h4>Other</h4>
+      <div class="op-group">
+        <button class="op-btn" onclick="opTraverse()">Traverse</button>
+        <button class="op-btn danger" onclick="opReset()">Reset</button>
+      </div>
+    </div>
+    <div class="size-readout"><span>Size</span><b id="sizeReadout">0 / 8</b></div>
+  </aside>
+
+  <!-- MAIN STAGE -->
+  <main class="panel main-stage">
+    <div class="stage-header">
+      <h2>Array</h2>
+      <span class="complexity-pill">Access O(1) · Insert/Delete O(n)</span>
+    </div>
+    <div class="viz-area" id="vizArea">
+      <div class="empty-state">Array is empty — try Insert</div>
+    </div>
+  </main>
+
+  <!-- THEORY -->
+  <aside class="panel theory-panel">
+    <h4>Definition</h4>
+    <p>An array is a fixed-size, contiguous block of memory storing elements of the same type, accessed directly using a zero-based index. Because every element occupies the same number of bytes, the address of any element can be computed instantly from its index.</p>
+
+    <h4>Operations</h4>
+    <ul>
+      <li><b>Access:</b> read element at a given index directly.</li>
+      <li><b>Insert:</b> shift elements right to make room, then place the value.</li>
+      <li><b>Delete:</b> remove a value and shift later elements left to close the gap.</li>
+      <li><b>Update:</b> overwrite the value stored at an index.</li>
+      <li><b>Search:</b> scan element-by-element until a match is found (linear search).</li>
+    </ul>
+
+    <h4>Advantages</h4>
+    <ul><li>Constant-time random access via index.</li><li>Cache-friendly due to contiguous memory.</li><li>Simple, predictable memory layout.</li></ul>
+
+    <h4>Disadvantages</h4>
+    <ul><li>Fixed size — can't grow beyond capacity without reallocation.</li><li>Insert/delete in the middle requires shifting elements.</li><li>Wastes memory if over-allocated.</li></ul>
+
+    <h4>Real-Time Applications</h4>
+    <span class="app-chip">Image Pixel Buffers</span>
+    <span class="app-chip">Lookup Tables</span>
+    <span class="app-chip">Matrix Computation</span>
+    <span class="app-chip">Static Game Boards</span>
+
+    <h4>Time Complexity</h4>
+    <table class="complexity-table">
+      <tr><th>Op</th><th>Best</th><th>Worst</th></tr>
+      <tr><td>Access</td><td>O(1)</td><td>O(1)</td></tr>
+      <tr><td>Search</td><td>O(1)</td><td>O(n)</td></tr>
+      <tr><td>Insert</td><td>O(1)</td><td>O(n)</td></tr>
+      <tr><td>Delete</td><td>O(1)</td><td>O(n)</td></tr>
+    </table>
+
+    <h4>Space Complexity</h4>
+    <p>O(n) — proportional to the number of elements stored; capacity is reserved up front.</p>
+
+    <h4>Interview Questions</h4>
+    <details class="faq-item"><summary>Why is array access O(1)?</summary><p>The memory address of index <code>i</code> is computed as <code>base + i × elementSize</code>, requiring no traversal.</p></details>
+    <details class="faq-item"><summary>How do dynamic arrays grow?</summary><p>When capacity is exceeded, a larger block is allocated (often double the size) and elements are copied over — an amortized O(1) operation overall.</p></details>
+    <details class="faq-item"><summary>Array vs Linked List?</summary><p>Arrays give O(1) access but O(n) insert/delete; linked lists give O(1) insert/delete at known nodes but O(n) access.</p></details>
+  </aside>
+
+  <!-- LOG PANEL -->
+  <div class="panel log-panel">
+    <div class="log-header">
+      <span class="dots"><span style="background:#ff5d6c"></span><span style="background:#ffd166"></span><span style="background:#00d9c0"></span> operation-console</span>
+      <span>array.js</span>
+    </div>
+    <div class="log-body" id="logBody"></div>
+  </div>
+</div>
+
+<footer>Advanced Data Structures Visualization &amp; Learning System</footer>
+
+<script src="script.js"></script>
+<script>
+const MAX_SIZE = 8;
+const state = { array: [10,20,30,40] };
+const log = new OpLogger(document.getElementById('logBody'));
+const vizArea = document.getElementById('vizArea');
+
+function render(){
+  document.getElementById('sizeReadout').textContent = `${state.array.length} / ${MAX_SIZE}`;
+  if(state.array.length === 0){
+    vizArea.innerHTML = '<div class="empty-state">Array is empty — try Insert</div>';
+    return;
+  }
+  vizArea.innerHTML = state.array.map((v,i)=>`
+    <div class="node-chip" id="cell-${i}" style="margin-bottom:22px;">
+      ${v}
+      <div class="idx">${i}</div>
+    </div>`).join('');
+}
+
+async function highlightStep(i, cls, ms){
+  const el = document.getElementById('cell-'+i);
+  if(!el) return;
+  el.classList.add(cls);
+  await sleep(ms);
+  el.classList.remove(cls);
+}
+
+function opInsert(){
+  const val = document.getElementById('insVal').value;
+  let idx = document.getElementById('insIdx').value;
+  if(val === ''){ log.err('Insert failed — value is required'); flashError(vizArea); return; }
+  if(state.array.length >= MAX_SIZE){ log.err('Overflow — array is full (MAX_SIZE=8)'); flashError(vizArea); return; }
+  idx = idx === '' ? state.array.length : parseInt(idx);
+  if(idx < 0 || idx > state.array.length){ log.err(`Invalid index ${idx}`); flashError(vizArea); return; }
+  log.start(`Insert ${val} at index ${idx}`);
+  state.array.splice(idx, 0, Number(val));
+  render();
+  highlightStep(idx, 'highlight', 600);
+  log.done(`Inserted ${val} at index ${idx}. Size = ${state.array.length}`);
+  document.getElementById('insVal').value=''; document.getElementById('insIdx').value='';
+}
+
+async function opDelete(){
+  const idxRaw = document.getElementById('delIdx').value;
+  if(idxRaw === ''){ log.err('Delete failed — index is required'); flashError(vizArea); return; }
+  const idx = parseInt(idxRaw);
+  if(state.array.length === 0){ log.err('Underflow — array is empty'); flashError(vizArea); return; }
+  if(idx < 0 || idx >= state.array.length){ log.err(`Invalid index ${idx}`); flashError(vizArea); return; }
+  log.start(`Delete element at index ${idx}`);
+  const el = document.getElementById('cell-'+idx);
+  if(el){ el.classList.add('fading'); await sleep(300); }
+  const removed = state.array.splice(idx,1)[0];
+  render();
+  log.done(`Removed ${removed} from index ${idx}. Size = ${state.array.length}`);
+  document.getElementById('delIdx').value='';
+}
+
+function opUpdate(){
+  const idxRaw = document.getElementById('updIdx').value;
+  const val = document.getElementById('updVal').value;
+  if(idxRaw === '' || val === ''){ log.err('Update failed — index and value required'); flashError(vizArea); return; }
+  const idx = parseInt(idxRaw);
+  if(idx < 0 || idx >= state.array.length){ log.err(`Invalid index ${idx}`); flashError(vizArea); return; }
+  log.start(`Update index ${idx} → ${val}`);
+  state.array[idx] = Number(val);
+  render();
+  highlightStep(idx, 'highlight', 600);
+  log.done(`Index ${idx} is now ${val}`);
+  document.getElementById('updIdx').value=''; document.getElementById('updVal').value='';
+}
+
+async function opSearch(){
+  const val = document.getElementById('searchVal').value;
+  if(val === ''){ log.err('Search failed — value is required'); flashError(vizArea); return; }
+  log.start(`Linear search for ${val}`);
+  for(let i=0;i<state.array.length;i++){
+    await highlightStep(i, 'compare', 350);
+    log.compare(`Comparing index ${i} (${state.array[i]}) with ${val}`);
+    if(state.array[i] === Number(val)){
+      await highlightStep(i, 'highlight', 700);
+      log.done(`Found ${val} at index ${i}`);
+      return;
+    }
+  }
+  log.err(`${val} not found in array`);
+  flashError(vizArea);
+}
+
+async function opTraverse(){
+  if(state.array.length === 0){ log.err('Cannot traverse — array is empty'); flashError(vizArea); return; }
+  log.start('Traversing array left → right');
+  for(let i=0;i<state.array.length;i++){
+    await highlightStep(i, 'highlight', 320);
+    log.info(`Visiting index ${i} → ${state.array[i]}`);
+  }
+  log.done('Traversal complete');
+}
+
+function opReset(){
+  state.array = [];
+  render();
+  log.info('Array reset to empty');
+}
+
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Binary Search Tree Visualizer — DS Visualizer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="navbar">
+  <div class="brand"><a href="index.html" style="display:flex;gap:.6rem;align-items:center;"><span class="dot"></span> DS&nbsp;Visualizer</a></div>
+  <nav><a href="index.html">Home</a><a href="nonlinear.html">Non-Linear</a><span class="current">Binary Search Tree</span></nav>
+  <button class="theme-toggle" aria-label="Toggle dark/light theme"></button>
+</header>
+
+<div class="workspace">
+  <aside class="panel sidebar">
+    <div><h4>Insert</h4><div class="op-group">
+      <input id="insVal" class="op-input" type="number" placeholder="value">
+      <button class="op-btn" onclick="opInsert()">Insert</button>
+    </div></div>
+    <div><h4>Delete</h4><div class="op-group">
+      <input id="delVal" class="op-input" type="number" placeholder="value">
+      <button class="op-btn danger" onclick="opDelete()">Delete</button>
+    </div></div>
+    <div><h4>Search</h4><div class="op-group">
+      <input id="searchVal" class="op-input" type="number" placeholder="value">
+      <button class="op-btn" onclick="opSearch()">Search</button>
+    </div></div>
+    <div><h4>Traversals</h4><div class="op-group">
+      <button class="op-btn" onclick="opTraverse('in')">Inorder</button>
+      <button class="op-btn" onclick="opTraverse('pre')">Preorder</button>
+      <button class="op-btn" onclick="opTraverse('post')">Postorder</button>
+    </div></div>
+    <div><div class="op-group"><button class="op-btn danger" onclick="opReset()">Reset</button></div></div>
+    <div class="size-readout"><span>Nodes</span><b id="sizeReadout">0</b></div>
+  </aside>
+
+  <main class="panel main-stage">
+    <div class="stage-header"><h2>Binary Search Tree</h2><span class="complexity-pill">Search/Insert/Delete avg O(log n)</span></div>
+    <div class="viz-area" id="vizArea" style="align-items:flex-start;justify-content:center;">
+      <svg class="svg-stage" id="svgStage" viewBox="0 0 700 360"></svg>
+    </div>
+  </main>
+
+  <aside class="panel theory-panel">
+    <h4>Definition</h4>
+    <p>A Binary Search Tree is a binary tree where, for every node, all values in its left subtree are smaller and all values in its right subtree are larger — enabling O(log n) search on a balanced tree.</p>
+    <h4>Operations</h4>
+    <ul>
+      <li><b>Insert:</b> compare with each node, go left/right, place at the first empty spot.</li>
+      <li><b>Search:</b> same comparison path; stop when found or a null link is reached.</li>
+      <li><b>Delete:</b> leaf → remove directly; one child → replace with that child; two children → replace with the in-order successor.</li>
+      <li><b>Inorder / Preorder / Postorder:</b> recursive traversals producing different visiting orders.</li>
+    </ul>
+    <h4>Advantages</h4>
+    <ul><li>O(log n) search/insert/delete when balanced.</li><li>Inorder traversal yields sorted output.</li></ul>
+    <h4>Disadvantages</h4>
+    <ul><li>Degrades to O(n) if inserted in sorted order (becomes a chain).</li><li>Needs rebalancing (AVL/Red-Black) for guaranteed performance.</li></ul>
+    <h4>Real-Time Applications</h4>
+    <span class="app-chip">Database Indexing</span>
+    <span class="app-chip">Autocomplete Dictionaries</span>
+    <span class="app-chip">File System Directories</span>
+    <span class="app-chip">Compiler Symbol Tables</span>
+    <h4>Time Complexity</h4>
+    <table class="complexity-table">
+      <tr><th>Op</th><th>Average</th><th>Worst</th></tr>
+      <tr><td>Search</td><td>O(log n)</td><td>O(n)</td></tr>
+      <tr><td>Insert</td><td>O(log n)</td><td>O(n)</td></tr>
+      <tr><td>Delete</td><td>O(log n)</td><td>O(n)</td></tr>
+    </table>
+    <h4>Space Complexity</h4>
+    <p>O(n) for nodes, plus O(h) recursion stack where h is tree height.</p>
+    <h4>Interview Questions</h4>
+    <details class="faq-item"><summary>How do you delete a node with two children?</summary><p>Replace its value with the in-order successor (smallest value in the right subtree), then delete that successor node.</p></details>
+    <details class="faq-item"><summary>Why can a BST degrade to O(n)?</summary><p>Inserting strictly increasing/decreasing values produces a linked-list-shaped tree with no branching.</p></details>
+  </aside>
+
+  <div class="panel log-panel">
+    <div class="log-header"><span class="dots"><span style="background:#ff5d6c"></span><span style="background:#ffd166"></span><span style="background:#00d9c0"></span> operation-console</span><span>bst.js</span></div>
+    <div class="log-body" id="logBody"></div>
+  </div>
+</div>
+
+<footer>Advanced Data Structures Visualization &amp; Learning System</footer>
+
+<script src="script.js"></script>
+<script>
+let idSeq = 0;
+class TNode{ constructor(val){ this.id = idSeq++; this.val = val; this.left=null; this.right=null; } }
+let root = null;
+[50,30,70,20,40,60,80].forEach(v=>{ root = insertNode(root, v); });
+
+function insertNode(node, val){
+  if(!node) return new TNode(val);
+  if(val < node.val) node.left = insertNode(node.left, val);
+  else if(val > node.val) node.right = insertNode(node.right, val);
+  return node;
+}
+function countNodes(node){ return node ? 1+countNodes(node.left)+countNodes(node.right) : 0; }
+
+const log = new OpLogger(document.getElementById('logBody'));
+const vizArea = document.getElementById('vizArea');
+const svg = document.getElementById('svgStage');
+
+function layout(){
+  const positions = {};
+  let xCounter = 0;
+  const spacingX = 64, spacingY = 70, marginTop=36;
+  function depthPass(node, depth){
+    if(!node) return;
+    depthPass(node.left, depth+1);
+    positions[node.id] = { x:(xCounter++)*spacingX + 50, y: depth*spacingY + marginTop, node };
+    depthPass(node.right, depth+1);
+  }
+  depthPass(root, 0);
+  return positions;
+}
+
+function render(){
+  document.getElementById('sizeReadout').textContent = countNodes(root);
+  const positions = layout();
+  const keys = Object.keys(positions);
+  const maxX = keys.length ? Math.max(...keys.map(k=>positions[k].x)) : 0;
+  const maxY = keys.length ? Math.max(...keys.map(k=>positions[k].y)) : 0;
+  svg.setAttribute('viewBox', `0 0 ${Math.max(700,maxX+60)} ${Math.max(360,maxY+60)}`);
+  let edges = '', nodes = '';
+  function walk(node){
+    if(!node) return;
+    const p = positions[node.id];
+    if(node.left){ const lp = positions[node.left.id]; edges += `<line class="tree-edge" id="edge-${node.id}-${node.left.id}" x1="${p.x}" y1="${p.y}" x2="${lp.x}" y2="${lp.y}"/>`; walk(node.left); }
+    if(node.right){ const rp = positions[node.right.id]; edges += `<line class="tree-edge" id="edge-${node.id}-${node.right.id}" x1="${p.x}" y1="${p.y}" x2="${rp.x}" y2="${rp.y}"/>`; walk(node.right); }
+  }
+  walk(root);
+  for(const k of keys){
+    const p = positions[k];
+    nodes += `<circle class="tree-node" id="node-${k}" cx="${p.x}" cy="${p.y}" r="20"></circle><text class="tree-label" x="${p.x}" y="${p.y+1}">${p.node.val}</text>`;
+  }
+  svg.innerHTML = edges + nodes;
+  if(!root) vizArea.insertAdjacentHTML('beforeend','');
+}
+async function highlightNode(id, cls, ms){
+  const el = document.getElementById('node-'+id);
+  if(!el) return;
+  el.classList.add(cls);
+  await sleep(ms);
+  el.classList.remove(cls);
+}
+
+function opInsert(){
+  const valRaw = document.getElementById('insVal').value;
+  if(valRaw===''){ log.err('Insert failed — value required'); flashError(vizArea); return; }
+  const val = Number(valRaw);
+  if(findNode(root,val)){ log.err(`Duplicate — ${val} already exists in tree`); flashError(vizArea); return; }
+  log.start(`Insert ${val}`);
+  root = insertNode(root, val);
+  render();
+  const target = findNode(root, val);
+  if(target) highlightNode(target.id,'highlight',700);
+  log.done(`${val} inserted`);
+  document.getElementById('insVal').value='';
+}
+function findNode(node,val){ if(!node) return null; if(val===node.val) return node; return val<node.val?findNode(node.left,val):findNode(node.right,val); }
+
+async function opSearch(){
+  const valRaw = document.getElementById('searchVal').value;
+  if(valRaw===''){ log.err('Search failed — value required'); flashError(vizArea); return; }
+  const val = Number(valRaw);
+  log.start(`Search for ${val} from root`);
+  let node = root;
+  while(node){
+    await highlightNode(node.id,'compare',400);
+    log.compare(`At node ${node.val}, comparing with ${val}`);
+    if(val===node.val){ await highlightNode(node.id,'highlight',700); log.done(`Found ${val}`); return; }
+    node = val<node.val? node.left : node.right;
+  }
+  log.err(`${val} not found in tree`); flashError(vizArea);
+}
+
+function deleteNode(node, val, logSteps){
+  if(!node) return null;
+  if(val < node.val){ node.left = deleteNode(node.left,val,logSteps); }
+  else if(val > node.val){ node.right = deleteNode(node.right,val,logSteps); }
+  else{
+    if(!node.left && !node.right) return null;
+    if(!node.left) return node.right;
+    if(!node.right) return node.left;
+    let succ = node.right;
+    while(succ.left) succ = succ.left;
+    node.val = succ.val;
+    node.right = deleteNode(node.right, succ.val, logSteps);
+  }
+  return node;
+}
+function opDelete(){
+  const valRaw = document.getElementById('delVal').value;
+  if(valRaw===''){ log.err('Delete failed — value required'); flashError(vizArea); return; }
+  const val = Number(valRaw);
+  if(!findNode(root,val)){ log.err(`${val} not found in tree`); flashError(vizArea); return; }
+  log.start(`Delete ${val}`);
+  root = deleteNode(root,val,[]);
+  render();
+  log.done(`${val} deleted, tree re-linked`);
+  document.getElementById('delVal').value='';
+}
+
+async function opTraverse(type){
+  if(!root){ log.err('Tree is empty'); flashError(vizArea); return; }
+  const order = [];
+  function inorder(n){ if(!n) return; inorder(n.left); order.push(n); inorder(n.right); }
+  function preorder(n){ if(!n) return; order.push(n); preorder(n.left); preorder(n.right); }
+  function postorder(n){ if(!n) return; postorder(n.left); postorder(n.right); order.push(n); }
+  if(type==='in'){ log.start('Inorder traversal (Left, Node, Right)'); inorder(root); }
+  if(type==='pre'){ log.start('Preorder traversal (Node, Left, Right)'); preorder(root); }
+  if(type==='post'){ log.start('Postorder traversal (Left, Right, Node)'); postorder(root); }
+  for(const n of order){ await highlightNode(n.id,'highlight',320); log.info(`Visit ${n.val}`); }
+  log.done('Sequence: ' + order.map(n=>n.val).join(' → '));
+}
+
+function opReset(){ root=null; render(); log.info('Tree reset to empty'); }
+
+render();
+</script>
+</body>
+</html>

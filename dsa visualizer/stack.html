@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stack Visualizer — DS Visualizer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="navbar">
+  <div class="brand"><a href="index.html" style="display:flex;gap:.6rem;align-items:center;"><span class="dot"></span> DS&nbsp;Visualizer</a></div>
+  <nav><a href="index.html">Home</a><a href="linear.html">Linear</a><span class="current">Stack</span></nav>
+  <button class="theme-toggle" aria-label="Toggle dark/light theme"></button>
+</header>
+
+<div class="workspace">
+  <aside class="panel sidebar">
+    <div>
+      <h4>Push</h4>
+      <div class="op-group">
+        <input id="pushVal" class="op-input" type="number" placeholder="value">
+        <button class="op-btn" onclick="opPush()">Push</button>
+      </div>
+    </div>
+    <div>
+      <h4>Pop</h4>
+      <div class="op-group"><button class="op-btn danger" onclick="opPop()">Pop</button></div>
+    </div>
+    <div>
+      <h4>Inspect</h4>
+      <div class="op-group">
+        <button class="op-btn" onclick="opPeek()">Peek</button>
+        <button class="op-btn" onclick="opIsEmpty()">isEmpty</button>
+        <button class="op-btn" onclick="opIsFull()">isFull</button>
+      </div>
+    </div>
+    <div><div class="op-group"><button class="op-btn danger" onclick="opReset()">Reset</button></div></div>
+    <div class="size-readout"><span>Size</span><b id="sizeReadout">0 / 8</b></div>
+  </aside>
+
+  <main class="panel main-stage">
+    <div class="stage-header"><h2>Stack (LIFO)</h2><span class="complexity-pill">Push/Pop O(1)</span></div>
+    <div class="viz-area" id="vizArea" style="flex-direction:column-reverse;align-items:center;gap:.4rem;">
+      <div class="empty-state">Stack is empty — try Push</div>
+    </div>
+  </main>
+
+  <aside class="panel theory-panel">
+    <h4>Definition</h4>
+    <p>A stack is a linear structure that follows <b>LIFO</b> (Last-In, First-Out) — elements are added and removed only from one end, called the TOP.</p>
+    <h4>Operations</h4>
+    <ul>
+      <li><b>Push:</b> add an element to the top.</li>
+      <li><b>Pop:</b> remove and return the top element.</li>
+      <li><b>Peek:</b> view the top element without removing it.</li>
+      <li><b>isEmpty / isFull:</b> check boundary conditions.</li>
+    </ul>
+    <h4>Advantages</h4>
+    <ul><li>O(1) insert/remove at the top.</li><li>Simple to implement with an array or list.</li><li>Naturally models nested/recursive processes.</li></ul>
+    <h4>Disadvantages</h4>
+    <ul><li>No random access to inner elements.</li><li>Fixed capacity if array-backed.</li></ul>
+    <h4>Real-Time Applications</h4>
+    <span class="app-chip">Function Call Stack</span>
+    <span class="app-chip">Undo / Redo</span>
+    <span class="app-chip">Browser Back Button</span>
+    <span class="app-chip">Expression Evaluation</span>
+    <span class="app-chip">Backtracking Algorithms</span>
+    <h4>Time Complexity</h4>
+    <table class="complexity-table">
+      <tr><th>Op</th><th>Time</th></tr>
+      <tr><td>Push</td><td>O(1)</td></tr>
+      <tr><td>Pop</td><td>O(1)</td></tr>
+      <tr><td>Peek</td><td>O(1)</td></tr>
+      <tr><td>Search</td><td>O(n)</td></tr>
+    </table>
+    <h4>Space Complexity</h4>
+    <p>O(n) for n elements, plus the reserved capacity if array-backed.</p>
+    <h4>Interview Questions</h4>
+    <details class="faq-item"><summary>How do you implement a queue using two stacks?</summary><p>Push onto stack A; to dequeue, pour all of A into stack B (reversing order) and pop from B.</p></details>
+    <details class="faq-item"><summary>What causes a stack overflow?</summary><p>Pushing beyond the allocated capacity — in real programs, typically unbounded recursion exhausting the call stack.</p></details>
+  </aside>
+
+  <div class="panel log-panel">
+    <div class="log-header"><span class="dots"><span style="background:#ff5d6c"></span><span style="background:#ffd166"></span><span style="background:#00d9c0"></span> operation-console</span><span>stack.js</span></div>
+    <div class="log-body" id="logBody"></div>
+  </div>
+</div>
+
+<footer>Advanced Data Structures Visualization &amp; Learning System</footer>
+
+<script src="script.js"></script>
+<script>
+const MAX_SIZE = 8;
+const state = { stack: [10,20,30] };
+const log = new OpLogger(document.getElementById('logBody'));
+const vizArea = document.getElementById('vizArea');
+
+function render(){
+  document.getElementById('sizeReadout').textContent = `${state.stack.length} / ${MAX_SIZE}`;
+  if(state.stack.length === 0){
+    vizArea.innerHTML = '<div class="empty-state">Stack is empty — try Push</div>';
+    return;
+  }
+  vizArea.innerHTML = state.stack.map((v,i)=>{
+    const isTop = i === state.stack.length-1;
+    return `<div class="node-chip" id="cell-${i}" style="width:120px;${isTop?'':''}">
+      ${isTop?'<div class="pointer-flag" style="left:50%;transform:translateX(-50%);">TOP</div>':''}
+      ${v}
+    </div>`;
+  }).join('');
+}
+async function highlightStep(i, cls, ms){ const el=document.getElementById('cell-'+i); if(!el)return; el.classList.add(cls); await sleep(ms); el.classList.remove(cls); }
+
+function opPush(){
+  const val = document.getElementById('pushVal').value;
+  if(val===''){ log.err('Push failed — value required'); flashError(vizArea); return; }
+  if(state.stack.length >= MAX_SIZE){ log.err('Stack Overflow — MAX_SIZE=8 reached'); flashError(vizArea); return; }
+  log.start(`Push ${val}`);
+  state.stack.push(Number(val));
+  render();
+  highlightStep(state.stack.length-1, 'highlight', 600);
+  log.done(`${val} pushed. TOP is now index ${state.stack.length-1}`);
+  document.getElementById('pushVal').value='';
+}
+async function opPop(){
+  if(state.stack.length===0){ log.err('Stack Underflow — nothing to pop'); flashError(vizArea); return; }
+  const topIdx = state.stack.length-1;
+  log.start(`Pop from TOP (index ${topIdx})`);
+  const el = document.getElementById('cell-'+topIdx);
+  if(el){ el.classList.add('fading'); await sleep(300); }
+  const val = state.stack.pop();
+  render();
+  log.done(`Popped ${val}. New size = ${state.stack.length}`);
+}
+function opPeek(){
+  if(state.stack.length===0){ log.err('Stack is empty — nothing to peek'); flashError(vizArea); return; }
+  const topIdx = state.stack.length-1;
+  log.start('Peek TOP');
+  highlightStep(topIdx, 'highlight', 700);
+  log.done(`TOP = ${state.stack[topIdx]}`);
+}
+function opIsEmpty(){ log.info(`isEmpty() → ${state.stack.length===0}`); }
+function opIsFull(){ log.info(`isFull() → ${state.stack.length>=MAX_SIZE}`); }
+function opReset(){ state.stack=[]; render(); log.info('Stack reset to empty'); }
+
+render();
+</script>
+</body>
+</html>

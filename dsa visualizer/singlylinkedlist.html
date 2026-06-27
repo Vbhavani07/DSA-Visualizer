@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Singly Linked List Visualizer — DS Visualizer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="navbar">
+  <div class="brand"><a href="index.html" style="display:flex;gap:.6rem;align-items:center;"><span class="dot"></span> DS&nbsp;Visualizer</a></div>
+  <nav><a href="index.html">Home</a><a href="linear.html">Linear</a><span class="current">Singly Linked List</span></nav>
+  <button class="theme-toggle" aria-label="Toggle dark/light theme"></button>
+</header>
+
+<div class="workspace">
+  <aside class="panel sidebar">
+    <div><h4>Insert</h4><div class="op-group">
+      <input id="insVal" class="op-input" type="number" placeholder="value">
+      <button class="op-btn" onclick="opInsertBeginning()">Insert Beginning</button>
+      <button class="op-btn" onclick="opInsertEnd()">Insert End</button>
+      <input id="insPos" class="op-input" type="number" placeholder="position (0-based)">
+      <button class="op-btn" onclick="opInsertPosition()">Insert at Position</button>
+    </div></div>
+    <div><h4>Delete</h4><div class="op-group">
+      <input id="delVal" class="op-input" type="number" placeholder="value to delete">
+      <button class="op-btn danger" onclick="opDelete()">Delete by Value</button>
+    </div></div>
+    <div><h4>Search</h4><div class="op-group">
+      <input id="searchVal" class="op-input" type="number" placeholder="value">
+      <button class="op-btn" onclick="opSearch()">Search</button>
+    </div></div>
+    <div><h4>Other</h4><div class="op-group">
+      <button class="op-btn" onclick="opTraverse()">Traverse</button>
+      <button class="op-btn" onclick="opReverse()">Reverse</button>
+      <button class="op-btn danger" onclick="opReset()">Reset</button>
+    </div></div>
+    <div class="size-readout"><span>Nodes</span><b id="sizeReadout">0</b></div>
+  </aside>
+
+  <main class="panel main-stage">
+    <div class="stage-header"><h2>Singly Linked List</h2><span class="complexity-pill">Insert/Delete at head O(1) · Search O(n)</span></div>
+    <div class="viz-area" id="vizArea">
+      <div class="empty-state">List is empty — try Insert</div>
+    </div>
+  </main>
+
+  <aside class="panel theory-panel">
+    <h4>Definition</h4>
+    <p>A singly linked list is a chain of nodes where each node stores a value and a pointer to the next node. The list is traversed only forward, starting from a HEAD reference, ending in NULL.</p>
+    <h4>Operations</h4>
+    <ul>
+      <li><b>Insert Beginning:</b> new node becomes HEAD, points to old head.</li>
+      <li><b>Insert End:</b> traverse to the last node, attach new node, set its next to NULL.</li>
+      <li><b>Insert Position:</b> traverse to position-1, splice the new node in.</li>
+      <li><b>Delete:</b> re-link the previous node's pointer to skip the target.</li>
+      <li><b>Reverse:</b> flip each node's next pointer so the list runs the other way.</li>
+    </ul>
+    <h4>Advantages</h4>
+    <ul><li>Dynamic size — no fixed capacity.</li><li>O(1) insertion/deletion at the head.</li><li>No memory wasted on unused capacity.</li></ul>
+    <h4>Disadvantages</h4>
+    <ul><li>No O(1) random access — must traverse from HEAD.</li><li>Extra memory per node for the pointer.</li><li>No backward traversal.</li></ul>
+    <h4>Real-Time Applications</h4>
+    <span class="app-chip">Undo History Chains</span>
+    <span class="app-chip">Memory Allocation (free lists)</span>
+    <span class="app-chip">Polynomial Representation</span>
+    <span class="app-chip">Music Playlist "next" chain</span>
+    <h4>Time Complexity</h4>
+    <table class="complexity-table">
+      <tr><th>Op</th><th>Time</th></tr>
+      <tr><td>Insert at Head</td><td>O(1)</td></tr>
+      <tr><td>Insert at Tail</td><td>O(n)</td></tr>
+      <tr><td>Delete</td><td>O(n)</td></tr>
+      <tr><td>Search</td><td>O(n)</td></tr>
+    </table>
+    <h4>Space Complexity</h4>
+    <p>O(n) — one node object per element, plus one pointer each.</p>
+    <h4>Interview Questions</h4>
+    <details class="faq-item"><summary>How do you detect a cycle in a linked list?</summary><p>Floyd's Tortoise-and-Hare: a slow and a fast pointer will meet if a cycle exists.</p></details>
+    <details class="faq-item"><summary>How do you reverse a linked list in place?</summary><p>Walk forward keeping <code>prev</code>, <code>curr</code>, <code>next</code> pointers, flipping <code>curr.next = prev</code> each step.</p></details>
+  </aside>
+
+  <div class="panel log-panel">
+    <div class="log-header"><span class="dots"><span style="background:#ff5d6c"></span><span style="background:#ffd166"></span><span style="background:#00d9c0"></span> operation-console</span><span>singlylinkedlist.js</span></div>
+    <div class="log-body" id="logBody"></div>
+  </div>
+</div>
+
+<footer>Advanced Data Structures Visualization &amp; Learning System</footer>
+
+<script src="script.js"></script>
+<script>
+const state = { list: [10,20,30] };
+const log = new OpLogger(document.getElementById('logBody'));
+const vizArea = document.getElementById('vizArea');
+
+function render(){
+  document.getElementById('sizeReadout').textContent = state.list.length;
+  if(state.list.length === 0){
+    vizArea.innerHTML = '<div class="empty-state">List is empty — try Insert</div>';
+    return;
+  }
+  let html = '<div class="list-row">';
+  if(state.list.length){
+    html += '<span class="pointer-flag" style="position:relative;top:-14px;left:0;">HEAD</span>';
+  }
+  state.list.forEach((v,i)=>{
+    html += `<div class="node-chip" id="cell-${i}">${v}</div>`;
+    html += `<span class="arrow">→</span>`;
+  });
+  html += '<span class="null-tag">NULL</span></div>';
+  vizArea.innerHTML = html;
+}
+async function highlightStep(i, cls, ms){ const el=document.getElementById('cell-'+i); if(!el)return; el.classList.add(cls); await sleep(ms); el.classList.remove(cls); }
+
+function opInsertBeginning(){
+  const val = document.getElementById('insVal').value;
+  if(val===''){ log.err('Insert failed — value required'); flashError(vizArea); return; }
+  log.start(`Insert ${val} at beginning`);
+  state.list.unshift(Number(val));
+  render(); highlightStep(0,'highlight',600);
+  log.done(`${val} is now HEAD`);
+  document.getElementById('insVal').value='';
+}
+function opInsertEnd(){
+  const val = document.getElementById('insVal').value;
+  if(val===''){ log.err('Insert failed — value required'); flashError(vizArea); return; }
+  log.start(`Traverse to tail, insert ${val} at end`);
+  state.list.push(Number(val));
+  render(); highlightStep(state.list.length-1,'highlight',600);
+  log.done(`${val} appended at the tail`);
+  document.getElementById('insVal').value='';
+}
+function opInsertPosition(){
+  const val = document.getElementById('insVal').value;
+  const posRaw = document.getElementById('insPos').value;
+  if(val===''||posRaw===''){ log.err('Insert failed — value and position required'); flashError(vizArea); return; }
+  const pos = parseInt(posRaw);
+  if(pos<0||pos>state.list.length){ log.err(`Invalid position ${pos}`); flashError(vizArea); return; }
+  log.start(`Insert ${val} at position ${pos}`);
+  state.list.splice(pos,0,Number(val));
+  render(); highlightStep(pos,'highlight',600);
+  log.done(`${val} inserted at position ${pos}`);
+  document.getElementById('insVal').value=''; document.getElementById('insPos').value='';
+}
+async function opDelete(){
+  const val = document.getElementById('delVal').value;
+  if(val===''){ log.err('Delete failed — value required'); flashError(vizArea); return; }
+  if(state.list.length===0){ log.err('List is empty'); flashError(vizArea); return; }
+  log.start(`Search for ${val} to delete`);
+  const idx = state.list.indexOf(Number(val));
+  if(idx===-1){ log.err(`${val} not found in list`); flashError(vizArea); return; }
+  await highlightStep(idx,'compare',400);
+  const el = document.getElementById('cell-'+idx);
+  if(el){ el.classList.add('fading'); await sleep(300); }
+  state.list.splice(idx,1);
+  render();
+  log.done(`Deleted ${val}, pointers re-linked`);
+  document.getElementById('delVal').value='';
+}
+async function opSearch(){
+  const val = document.getElementById('searchVal').value;
+  if(val===''){ log.err('Search failed — value required'); flashError(vizArea); return; }
+  log.start(`Searching for ${val} from HEAD`);
+  for(let i=0;i<state.list.length;i++){
+    await highlightStep(i,'compare',350);
+    log.compare(`Node ${i}: ${state.list[i]} vs ${val}`);
+    if(state.list[i]===Number(val)){ await highlightStep(i,'highlight',700); log.done(`Found ${val} at node ${i}`); return; }
+  }
+  log.err(`${val} not found`); flashError(vizArea);
+}
+async function opTraverse(){
+  if(state.list.length===0){ log.err('Cannot traverse — list is empty'); flashError(vizArea); return; }
+  log.start('Traversing from HEAD to NULL');
+  for(let i=0;i<state.list.length;i++){ await highlightStep(i,'highlight',320); log.info(`Visiting node ${i} → ${state.list[i]}`); }
+  log.done('Reached NULL — traversal complete');
+}
+function opReverse(){
+  if(state.list.length<2){ log.info('Nothing to reverse'); return; }
+  log.start('Reversing pointer direction');
+  state.list.reverse();
+  render();
+  log.done('List reversed — new HEAD is ' + state.list[0]);
+}
+function opReset(){ state.list=[]; render(); log.info('List reset to empty'); }
+
+render();
+</script>
+</body>
+</html>

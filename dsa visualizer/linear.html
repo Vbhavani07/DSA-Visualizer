@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Linear Data Structures — DS Visualizer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="navbar">
+  <div class="brand"><a href="index.html" style="display:flex;gap:.6rem;align-items:center;"><span class="dot"></span> DS&nbsp;Visualizer</a></div>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="nonlinear.html">Non-Linear</a>
+    <span class="current">Linear</span>
+  </nav>
+  <button class="theme-toggle" aria-label="Toggle dark/light theme"></button>
+</header>
+
+<div class="hub-hero">
+  <div>
+    <div class="breadcrumb"><a href="index.html">Home</a> / Linear</div>
+    <h1>Linear Data Structures</h1>
+    <p style="max-width:560px;">Elements arranged sequentially, one after another. Pick a structure to open its dedicated visualizer.</p>
+  </div>
+</div>
+
+<section class="section" style="padding-top:1rem;">
+  <div class="card-grid">
+    <a class="nav-card-link" href="array.html"><div class="card"><span class="tag">O(1) access</span><div class="icon">[ ]</div><h3>Array</h3><p>Fixed-size contiguous storage, indexed access.</p></div></a>
+    <a class="nav-card-link" href="stack.html"><div class="card"><span class="tag">LIFO</span><div class="icon">▤</div><h3>Stack</h3><p>Push / Pop from one end only.</p></div></a>
+    <a class="nav-card-link" href="queue.html"><div class="card"><span class="tag">FIFO</span><div class="icon">▥</div><h3>Queue</h3><p>Enqueue at rear, Dequeue from front.</p></div></a>
+    <a class="nav-card-link" href="circularqueue.html"><div class="card"><span class="tag">wrap-around</span><div class="icon">◯</div><h3>Circular Queue</h3><p>Rear wraps back to index 0 to reuse space.</p></div></a>
+    <a class="nav-card-link" href="deque.html"><div class="card"><span class="tag">double-ended</span><div class="icon">⇆</div><h3>Deque</h3><p>Insert / delete from both front and rear.</p></div></a>
+    <a class="nav-card-link" href="priorityqueue.html"><div class="card"><span class="tag">priority-ordered</span><div class="icon">★</div><h3>Priority Queue</h3><p>Highest priority element served first.</p></div></a>
+    <a class="nav-card-link" href="singlylinkedlist.html"><div class="card"><span class="tag">pointer-based</span><div class="icon">→</div><h3>Singly Linked List</h3><p>Each node points to the next; one direction.</p></div></a>
+    <a class="nav-card-link" href="doublylinkedlist.html"><div class="card"><span class="tag">bi-directional</span><div class="icon">⇄</div><h3>Doubly Linked List</h3><p>Nodes link both forward and backward.</p></div></a>
+    <a class="nav-card-link" href="circularlinkedlist.html"><div class="card"><span class="tag">circular</span><div class="icon">↻</div><h3>Circular Linked List</h3><p>Tail points back to head, forming a ring.</p></div></a>
+  </div>
+</section>
+
+<footer>Advanced Data Structures Visualization &amp; Learning System</footer>
+<script src="script.js"></script>
+</body>
+</html>

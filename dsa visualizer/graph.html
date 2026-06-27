@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Graph Visualizer — DS Visualizer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="navbar">
+  <div class="brand"><a href="index.html" style="display:flex;gap:.6rem;align-items:center;"><span class="dot"></span> DS&nbsp;Visualizer</a></div>
+  <nav><a href="index.html">Home</a><a href="nonlinear.html">Non-Linear</a><span class="current">Graph</span></nav>
+  <button class="theme-toggle" aria-label="Toggle dark/light theme"></button>
+</header>
+
+<div class="workspace">
+  <aside class="panel sidebar">
+    <div><h4>Add Node</h4><div class="op-group">
+      <input id="nodeLabel" class="op-input" type="text" placeholder="label e.g. E" maxlength="2">
+      <button class="op-btn" onclick="opAddNode()">Add Node</button>
+    </div></div>
+    <div><h4>Add Edge</h4><div class="op-group">
+      <input id="edgeFrom" class="op-input" type="text" placeholder="from">
+      <input id="edgeTo" class="op-input" type="text" placeholder="to">
+      <button class="op-btn" onclick="opAddEdge()">Add Edge</button>
+    </div></div>
+    <div><h4>Traversal</h4><div class="op-group">
+      <input id="startNode" class="op-input" type="text" placeholder="start node (default A)">
+      <button class="op-btn" onclick="opBFS()">BFS</button>
+      <button class="op-btn" onclick="opDFS()">DFS</button>
+    </div></div>
+    <div><div class="op-group"><button class="op-btn danger" onclick="opReset()">Reset</button></div></div>
+    <div class="size-readout"><span>Nodes / Edges</span><b id="sizeReadout">0 / 0</b></div>
+  </aside>
+
+  <main class="panel main-stage">
+    <div class="stage-header"><h2>Graph</h2><span class="complexity-pill">BFS/DFS O(V + E)</span></div>
+    <div class="viz-area" id="vizArea" style="align-items:center;justify-content:center;">
+      <svg class="svg-stage" id="svgStage" viewBox="0 0 500 400"></svg>
+    </div>
+  </main>
+
+  <aside class="panel theory-panel">
+    <h4>Definition</h4>
+    <p>A graph is a set of nodes (vertices) connected by edges, modeling networks where relationships matter more than strict hierarchy or sequence.</p>
+    <h4>Operations</h4>
+    <ul>
+      <li><b>Add Node:</b> introduce a new vertex with no connections.</li>
+      <li><b>Add Edge:</b> connect two existing vertices.</li>
+      <li><b>BFS:</b> explore level-by-level using a queue.</li>
+      <li><b>DFS:</b> explore depth-first using a stack / recursion.</li>
+    </ul>
+    <h4>Advantages</h4>
+    <ul><li>Models arbitrary relationships, not just sequences or hierarchies.</li><li>Many efficient traversal/shortest-path algorithms exist.</li></ul>
+    <h4>Disadvantages</h4>
+    <ul><li>Can be memory-heavy (adjacency matrix is O(V²)).</li><li>Some problems (e.g. Hamiltonian path) are NP-hard on general graphs.</li></ul>
+    <h4>Real-Time Applications</h4>
+    <span class="app-chip">Social Networks</span>
+    <span class="app-chip">GPS Navigation</span>
+    <span class="app-chip">Web Page Link Graphs</span>
+    <span class="app-chip">Network Routing</span>
+    <span class="app-chip">Recommendation Engines</span>
+    <h4>Time Complexity</h4>
+    <table class="complexity-table">
+      <tr><th>Op</th><th>Time</th></tr>
+      <tr><td>BFS / DFS</td><td>O(V + E)</td></tr>
+      <tr><td>Add Edge</td><td>O(1)</td></tr>
+      <tr><td>Add Node</td><td>O(1)</td></tr>
+    </table>
+    <h4>Space Complexity</h4>
+    <p>O(V + E) for an adjacency list; O(V²) for an adjacency matrix.</p>
+    <h4>Interview Questions</h4>
+    <details class="faq-item"><summary>BFS vs DFS — when to use which?</summary><p>BFS finds the shortest path in an unweighted graph and explores level by level; DFS uses less memory on wide graphs and is natural for backtracking/cycle detection.</p></details>
+    <details class="faq-item"><summary>How do you detect a cycle in an undirected graph?</summary><p>Run DFS and watch for an edge to an already-visited vertex that isn't the immediate parent.</p></details>
+  </aside>
+
+  <div class="panel log-panel">
+    <div class="log-header"><span class="dots"><span style="background:#ff5d6c"></span><span style="background:#ffd166"></span><span style="background:#00d9c0"></span> operation-console</span><span>graph.js</span></div>
+    <div class="log-body" id="logBody"></div>
+  </div>
+</div>
+
+<footer>Advanced Data Structures Visualization &amp; Learning System</footer>
+
+<script src="script.js"></script>
+<script>
+const state = {
+  nodes: ['A','B','C','D'],
+  edges: [['A','B'],['A','C'],['B','D'],['C','D']]
+};
+const log = new OpLogger(document.getElementById('logBody'));
+const vizArea = document.getElementById('vizArea');
+const svg = document.getElementById('svgStage');
+
+function adjacency(){
+  const adj = {};
+  state.nodes.forEach(n=>adj[n]=[]);
+  state.edges.forEach(([a,b])=>{ if(adj[a]&&!adj[a].includes(b)) adj[a].push(b); if(adj[b]&&!adj[b].includes(a)) adj[b].push(a); });
+  return adj;
+}
+
+function positions(){
+  const pos = {};
+  const n = state.nodes.length;
+  const cx=250, cy=200, r= n<=1?0:150;
+  state.nodes.forEach((label,i)=>{
+    const angle = (2*Math.PI*i/Math.max(n,1)) - Math.PI/2;
+    pos[label] = { x: cx + r*Math.cos(angle), y: cy + r*Math.sin(angle) };
+  });
+  return pos;
+}
+
+function render(){
+  document.getElementById('sizeReadout').textContent = `${state.nodes.length} / ${state.edges.length}`;
+  const pos = positions();
+  let edges='', nodes='';
+  state.edges.forEach(([a,b],i)=>{
+    if(!pos[a]||!pos[b]) return;
+    edges += `<line class="tree-edge" id="edge-${a}-${b}" x1="${pos[a].x}" y1="${pos[a].y}" x2="${pos[b].x}" y2="${pos[b].y}"/>`;
+  });
+  state.nodes.forEach(label=>{
+    const p = pos[label];
+    nodes += `<circle class="tree-node" id="node-${label}" cx="${p.x}" cy="${p.y}" r="22"></circle><text class="tree-label" x="${p.x}" y="${p.y+1}">${label}</text>`;
+  });
+  svg.innerHTML = edges + nodes;
+}
+async function highlightNode(label, cls, ms){ const el=document.getElementById('node-'+label); if(!el)return; el.classList.add(cls); await sleep(ms); el.classList.remove(cls); }
+async function highlightEdge(a,b,ms){
+  let el = document.getElementById(`edge-${a}-${b}`) || document.getElementById(`edge-${b}-${a}`);
+  if(!el) return;
+  el.classList.add('highlight'); await sleep(ms); el.classList.remove('highlight');
+}
+
+function opAddNode(){
+  let label = document.getElementById('nodeLabel').value.trim().toUpperCase();
+  if(!label){ log.err('Add Node failed — label required'); flashError(vizArea); return; }
+  if(state.nodes.includes(label)){ log.err(`Node ${label} already exists`); flashError(vizArea); return; }
+  log.start(`Add node ${label}`);
+  state.nodes.push(label);
+  render();
+  highlightNode(label,'highlight',700);
+  log.done(`Node ${label} added`);
+  document.getElementById('nodeLabel').value='';
+}
+function opAddEdge(){
+  const a = document.getElementById('edgeFrom').value.trim().toUpperCase();
+  const b = document.getElementById('edgeTo').value.trim().toUpperCase();
+  if(!a||!b){ log.err('Add Edge failed — both endpoints required'); flashError(vizArea); return; }
+  if(!state.nodes.includes(a) || !state.nodes.includes(b)){ log.err(`Unknown node — make sure ${a} and ${b} both exist`); flashError(vizArea); return; }
+  if(state.edges.some(([x,y])=>(x===a&&y===b)||(x===b&&y===a))){ log.err(`Edge ${a}-${b} already exists`); flashError(vizArea); return; }
+  log.start(`Add edge ${a} – ${b}`);
+  state.edges.push([a,b]);
+  render();
+  highlightEdge(a,b,700);
+  log.done(`Edge ${a}-${b} added`);
+  document.getElementById('edgeFrom').value=''; document.getElementById('edgeTo').value='';
+}
+
+async function opBFS(){
+  if(state.nodes.length===0){ log.err('Graph is empty'); flashError(vizArea); return; }
+  let start = document.getElementById('startNode').value.trim().toUpperCase() || state.nodes[0];
+  if(!state.nodes.includes(start)){ log.err(`Start node ${start} not found`); flashError(vizArea); return; }
+  const adj = adjacency();
+  const visited = new Set([start]);
+  const queue = [start];
+  log.start(`BFS from ${start}`);
+  await highlightNode(start,'highlight',500);
+  while(queue.length){
+    const cur = queue.shift();
+    log.info(`Dequeue ${cur}, visiting neighbors`);
+    for(const nb of adj[cur]){
+      if(!visited.has(nb)){
+        visited.add(nb); queue.push(nb);
+        await highlightEdge(cur,nb,400);
+        await highlightNode(nb,'highlight',450);
+        log.compare(`${cur} → ${nb} (enqueued)`);
+      }
+    }
+  }
+  log.done('BFS order: ' + [...visited].join(' → '));
+}
+async function opDFS(){
+  if(state.nodes.length===0){ log.err('Graph is empty'); flashError(vizArea); return; }
+  let start = document.getElementById('startNode').value.trim().toUpperCase() || state.nodes[0];
+  if(!state.nodes.includes(start)){ log.err(`Start node ${start} not found`); flashError(vizArea); return; }
+  const adj = adjacency();
+  const visited = new Set();
+  const order = [];
+  log.start(`DFS from ${start}`);
+  async function visit(node, parent){
+    visited.add(node); order.push(node);
+    if(parent) await highlightEdge(parent,node,400);
+    await highlightNode(node,'highlight',450);
+    log.info(`Visit ${node}`);
+    for(const nb of adj[node]){
+      if(!visited.has(nb)) await visit(nb, node);
+    }
+  }
+  await visit(start, null);
+  log.done('DFS order: ' + order.join(' → '));
+}
+
+function opReset(){ state.nodes=[]; state.edges=[]; render(); log.info('Graph reset to empty'); }
+
+render();
+</script>
+</body>
+</html>

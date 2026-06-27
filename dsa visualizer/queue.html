@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Queue Visualizer — DS Visualizer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="navbar">
+  <div class="brand"><a href="index.html" style="display:flex;gap:.6rem;align-items:center;"><span class="dot"></span> DS&nbsp;Visualizer</a></div>
+  <nav><a href="index.html">Home</a><a href="linear.html">Linear</a><span class="current">Queue</span></nav>
+  <button class="theme-toggle" aria-label="Toggle dark/light theme"></button>
+</header>
+
+<div class="workspace">
+  <aside class="panel sidebar">
+    <div><h4>Enqueue</h4><div class="op-group">
+      <input id="enqVal" class="op-input" type="number" placeholder="value">
+      <button class="op-btn" onclick="opEnqueue()">Enqueue (rear)</button>
+    </div></div>
+    <div><h4>Dequeue</h4><div class="op-group"><button class="op-btn danger" onclick="opDequeue()">Dequeue (front)</button></div></div>
+    <div><h4>Inspect</h4><div class="op-group">
+      <button class="op-btn" onclick="opFront()">Front</button>
+      <button class="op-btn" onclick="opRear()">Rear</button>
+    </div></div>
+    <div><div class="op-group"><button class="op-btn danger" onclick="opReset()">Reset</button></div></div>
+    <div class="size-readout"><span>Size</span><b id="sizeReadout">0 / 8</b></div>
+  </aside>
+
+  <main class="panel main-stage">
+    <div class="stage-header"><h2>Queue (FIFO)</h2><span class="complexity-pill">Enqueue/Dequeue O(1)</span></div>
+    <div class="viz-area" id="vizArea" style="padding-top:3.5rem;">
+      <div class="empty-state">Queue is empty — try Enqueue</div>
+    </div>
+  </main>
+
+  <aside class="panel theory-panel">
+    <h4>Definition</h4>
+    <p>A queue is a linear structure following <b>FIFO</b> (First-In, First-Out) — elements are added at the REAR and removed from the FRONT.</p>
+    <h4>Operations</h4>
+    <ul>
+      <li><b>Enqueue:</b> insert an element at the rear.</li>
+      <li><b>Dequeue:</b> remove the element at the front.</li>
+      <li><b>Front / Rear:</b> view the boundary elements without removing them.</li>
+    </ul>
+    <h4>Advantages</h4>
+    <ul><li>Preserves arrival order — fair processing.</li><li>O(1) enqueue/dequeue with proper implementation.</li></ul>
+    <h4>Disadvantages</h4>
+    <ul><li>No random access to middle elements.</li><li>Simple array implementation wastes freed front slots (solved by circular queues).</li></ul>
+    <h4>Real-Time Applications</h4>
+    <span class="app-chip">CPU Scheduling</span>
+    <span class="app-chip">Print Spooling</span>
+    <span class="app-chip">Call Center Systems</span>
+    <span class="app-chip">BFS Traversal</span>
+    <span class="app-chip">Network Packet Buffering</span>
+    <h4>Time Complexity</h4>
+    <table class="complexity-table">
+      <tr><th>Op</th><th>Time</th></tr>
+      <tr><td>Enqueue</td><td>O(1)</td></tr>
+      <tr><td>Dequeue</td><td>O(1)</td></tr>
+      <tr><td>Front/Rear</td><td>O(1)</td></tr>
+      <tr><td>Search</td><td>O(n)</td></tr>
+    </table>
+    <h4>Space Complexity</h4>
+    <p>O(n) for n elements currently stored.</p>
+    <h4>Interview Questions</h4>
+    <details class="faq-item"><summary>Queue vs Stack?</summary><p>Queue removes the oldest element first (FIFO); stack removes the newest (LIFO).</p></details>
+    <details class="faq-item"><summary>Why use a circular queue?</summary><p>A linear array-based queue leaks usable space at the front after dequeues; wrapping the rear index around reclaims it.</p></details>
+  </aside>
+
+  <div class="panel log-panel">
+    <div class="log-header"><span class="dots"><span style="background:#ff5d6c"></span><span style="background:#ffd166"></span><span style="background:#00d9c0"></span> operation-console</span><span>queue.js</span></div>
+    <div class="log-body" id="logBody"></div>
+  </div>
+</div>
+
+<footer>Advanced Data Structures Visualization &amp; Learning System</footer>
+
+<script src="script.js"></script>
+<script>
+const MAX_SIZE = 8;
+const state = { queue: [10,20,30] };
+const log = new OpLogger(document.getElementById('logBody'));
+const vizArea = document.getElementById('vizArea');
+
+function render(){
+  document.getElementById('sizeReadout').textContent = `${state.queue.length} / ${MAX_SIZE}`;
+  if(state.queue.length === 0){
+    vizArea.innerHTML = '<div class="empty-state">Queue is empty — try Enqueue</div>';
+    return;
+  }
+  vizArea.innerHTML = `<div class="list-row" style="position:relative;">` + state.queue.map((v,i)=>{
+    let flag = '';
+    if(i===0) flag = '<div class="pointer-flag" style="left:50%;transform:translateX(-50%);">FRONT</div>';
+    if(i===state.queue.length-1) flag += `<div class="pointer-flag" style="left:50%;transform:translateX(-50%);${i===0?'top:-58px;':''}">REAR</div>`;
+    return `<div class="node-chip" id="cell-${i}">${flag}${v}</div>`;
+  }).join('') + `</div>`;
+}
+async function highlightStep(i, cls, ms){ const el=document.getElementById('cell-'+i); if(!el)return; el.classList.add(cls); await sleep(ms); el.classList.remove(cls); }
+
+function opEnqueue(){
+  const val = document.getElementById('enqVal').value;
+  if(val===''){ log.err('Enqueue failed — value required'); flashError(vizArea); return; }
+  if(state.queue.length>=MAX_SIZE){ log.err('Queue Overflow — MAX_SIZE=8 reached'); flashError(vizArea); return; }
+  log.start(`Enqueue ${val} at REAR`);
+  state.queue.push(Number(val));
+  render();
+  highlightStep(state.queue.length-1,'highlight',600);
+  log.done(`${val} enqueued. REAR is now index ${state.queue.length-1}`);
+  document.getElementById('enqVal').value='';
+}
+async function opDequeue(){
+  if(state.queue.length===0){ log.err('Queue Underflow — nothing to dequeue'); flashError(vizArea); return; }
+  log.start('Dequeue from FRONT');
+  const el = document.getElementById('cell-0');
+  if(el){ el.classList.add('fading'); await sleep(300); }
+  const val = state.queue.shift();
+  render();
+  log.done(`Dequeued ${val}. New FRONT = ${state.queue[0] ?? 'none'}`);
+}
+function opFront(){
+  if(state.queue.length===0){ log.err('Queue is empty'); flashError(vizArea); return; }
+  log.start('Peek FRONT'); highlightStep(0,'highlight',700); log.done(`FRONT = ${state.queue[0]}`);
+}
+function opRear(){
+  if(state.queue.length===0){ log.err('Queue is empty'); flashError(vizArea); return; }
+  const i = state.queue.length-1;
+  log.start('Peek REAR'); highlightStep(i,'highlight',700); log.done(`REAR = ${state.queue[i]}`);
+}
+function opReset(){ state.queue=[]; render(); log.info('Queue reset to empty'); }
+
+render();
+</script>
+</body>
+</html>

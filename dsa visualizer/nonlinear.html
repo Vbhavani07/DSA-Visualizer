@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Non-Linear Data Structures — DS Visualizer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="navbar">
+  <div class="brand"><a href="index.html" style="display:flex;gap:.6rem;align-items:center;"><span class="dot"></span> DS&nbsp;Visualizer</a></div>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="linear.html">Linear</a>
+    <span class="current">Non-Linear</span>
+  </nav>
+  <button class="theme-toggle" aria-label="Toggle dark/light theme"></button>
+</header>
+
+<div class="hub-hero">
+  <div>
+    <div class="breadcrumb"><a href="index.html">Home</a> / Non-Linear</div>
+    <h1>Non-Linear Data Structures</h1>
+    <p style="max-width:560px;">Elements branch and connect in hierarchies or networks rather than a single sequence.</p>
+  </div>
+</div>
+
+<section class="section" style="padding-top:1rem;">
+  <div class="card-grid">
+    <a class="nav-card-link" href="binarytree.html"><div class="card"><span class="tag">hierarchical</span><div class="icon">⌂</div><h3>Binary Tree</h3><p>Each node has at most two children.</p></div></a>
+    <a class="nav-card-link" href="bst.html"><div class="card"><span class="tag">ordered</span><div class="icon">⌂</div><h3>Binary Search Tree</h3><p>Left &lt; node &lt; right, enabling fast search.</p></div></a>
+    <a class="nav-card-link" href="avltree.html"><div class="card"><span class="tag">self-balancing</span><div class="icon">⚖</div><h3>AVL Tree</h3><p>Height-balanced BST with automatic rotations.</p></div></a>
+    <a class="nav-card-link" href="heap.html"><div class="card"><span class="tag">priority order</span><div class="icon">▲</div><h3>Heap</h3><p>Complete binary tree maintaining min/max order.</p></div></a>
+    <a class="nav-card-link" href="graph.html"><div class="card"><span class="tag">network</span><div class="icon">◇</div><h3>Graph</h3><p>Nodes and edges, traversed via BFS / DFS.</p></div></a>
+  </div>
+</section>
+
+<footer>Advanced Data Structures Visualization &amp; Learning System</footer>
+<script src="script.js"></script>
+</body>
+</html>
